@@ -1,0 +1,59 @@
+services:
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  word-spotting-1:
+      build:
+        context: ./word-spotting
+      environment:
+        - MODEL_PATH=/model
+      volumes:
+        - ${MODEL_PATH}:/model
+      # deploy:
+      #   resources:
+      #     limits:
+      #       memory: 4G
+
+  word-spotting-2:
+      build:
+        context: ./word-spotting
+      environment:
+        - MODEL_PATH=/model
+      volumes:
+        - ${MODEL_PATH}:/model
+      # deploy:
+      #   resources:
+      #     limits:
+      #       memory: 4G
+
+  consumidor-1:
+      build:
+        context: ./bulltest
+      environment:
+        - REDIS_HOST=redis
+        - REDIS_PORT=6379
+        - WORD_SPOTTING_HOST=word-spotting-1
+      depends_on:
+        - redis
+        - word-spotting-1
+      command: ["node", "consumidor.js"]
+
+  consumidor-2:
+      build:
+        context: ./bulltest
+      environment:
+        - REDIS_HOST=redis
+        - REDIS_PORT=6379
+        - WORD_SPOTTING_HOST=word-spotting-2
+      depends_on:
+        - redis
+        - word-spotting-2
+      command: ["node", "consumidor.js"]
+
+volumes:
+  redis_data:

@@ -1,0 +1,6 @@
+[submodule "word-spotting"]
+	path = word-spotting
+	url = git@bitbucket.org:telinfra/word-spotting.git
+[submodule "bulltest"]
+	path = bulltest
+	url = git@github.com:ppuertot/bulltest.git
